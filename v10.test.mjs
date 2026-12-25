@@ -13,17 +13,17 @@ const list=async(net,path=url)=>(await(await call(path,net)).json()).subtitles
 const read=async(net,sub)=>parse(await(await call(sub.url,net)).text())
 const tr=['tur','translation',r,24000]
 const ref=['eng','Other.HYBRID.REMUX',shift(2300),23976]
-test('1.2',async()=>assert.equal((await(await call('/manifest.json')).json()).version,'1.2.0'))
+test('1.4.2',async()=>assert.equal((await(await call('/manifest.json')).json()).version,'1.4.2'))
 test('BluRay single reference works as a separate pinned timeline',async()=>{
  const net=mock(tr,ref),s=await list(net)
- assert.equal(s.length,2);assert.equal(s[0].lang,'tur');assert.match(s[1].label,/Alternatif/)
+ assert.equal(s.length,3);assert.match(s[2].label,/BluRay/);assert.equal(s[0].lang,'tur');assert.match(s[1].label,/Alternatif/)
  assert.equal((await read(net,s[0]))[300].a,r[300].a)
- assert.equal((await read(net,s[1]))[300].a,r[300].a+2300)
+ assert.equal((await read(net,s[2]))[300].a,r[300].a+2300)
 })
 test('different FPS disc offered alongside exact WEB',async()=>{
  const net=mock(['tur','Movie.WEB-DL',r,24000],['tur','Other.Blu-ray',shift(-1700),23976])
  const s=await list(net,url.replace('BluRay','WEB-DL'))
- assert.match(s[1].label,/Alternatif/);assert.equal((await read(net,s[1]))[30].a,r[30].a-1700)
+ assert.match(s[1].label,/Alternatif/);assert.equal((await read(net,s[2]))[30].a,r[30].a-1700)
 })
 test('single source returns two slots',async()=>assert.equal((await list(mock(tr))).length,2))
 test('mirrors cannot force automatic change',async()=>{
@@ -40,10 +40,10 @@ test('conflicting changes remain untouched',async()=>{
  const net=mock(tr,ref,['eng','V2.BluRay',shift(-2120)])
  assert.equal((await read(net,(await list(net))[0]))[300].a,r[300].a)
 })
-test('corrected WEB limited to two entries',async()=>{
+test('corrected WEB keeps a separate disc option',async()=>{
  const net=mock(tr,ref,['eng','Movie.WEB-DL.mkv',shift(-1500)])
  const s=await list(net,url.replace('BluRay','WEB-DL'))
- assert.equal(s.length,2);assert.equal(new Set(s.map(x=>x.url )).size,2)
+ assert.equal(s.length,3);assert.equal(new Set(s.map(x=>x.url )).size,3)
 })
 test('readability cleanup',()=>{
  const c=readable([{a:10,b:1100,body:'www.opensubtitles.org'},{a:1200,b:3300,body:'ÅŸimdi'},{a:3000,b:5000,body:'Merhaba'}])

@@ -14,7 +14,9 @@ const read=async(net,sub)=>parse(await(await call(sub.url,net)).text())
 const tr=['tur','translation',r,24000]
 const ref=['eng','Other.HYBRID.REMUX',shift(2300),23976]
 
-function pair(s){
+function pair(all){
+ assert.ok([2,3].includes(all.length))
+ const s=all.slice(0,2)
  assert.equal(s.length,2)
  assert.deepEqual(s.map(x=>x.lang),['tur','tur'])
  assert.deepEqual(s.map(x=>x.label),['Türkçe · SubSync TR · Ana','Türkçe · SubSync TR · Alternatif'])
@@ -26,7 +28,7 @@ for(const name of ['BluRay','WEB-DL','1080p','REMUX']){
   const net=mock(tr,['tur','Other',shift(1400)],ref)
   const path=url.replace('BluRay',name)
   const s=await list(net,path)
-  pair(s);assert.deepEqual(s,await list(net,path))
+  pair(s);assert.equal(s.length,3);assert.match(s[2].label,/BluRay/);assert.deepEqual(s,await list(net,path))
   for(const x of s)assert.equal((await read(net,x)).length,r.length)
  })
 }
