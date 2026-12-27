@@ -13,7 +13,7 @@ const list=async(net,path=url)=>(await(await call(path,net)).json()).subtitles
 const read=async(net,sub)=>parse(await(await call(sub.url,net)).text())
 const tr=['tur','translation',r,24000]
 const ref=['eng','Other.HYBRID.REMUX',shift(2300),23976]
-test('1.4.2',async()=>assert.equal((await(await call('/manifest.json')).json()).version,'1.4.2'))
+test('1.9.3',async()=>assert.equal((await(await call('/manifest.json')).json()).version,'1.9.3'))
 test('BluRay single reference works as a separate pinned timeline',async()=>{
  const net=mock(tr,ref),s=await list(net)
  assert.equal(s.length,3);assert.match(s[2].label,/BluRay/);assert.equal(s[0].lang,'tur');assert.match(s[1].label,/Alternatif/)

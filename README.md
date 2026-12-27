@@ -1,4 +1,4 @@
-# SubSync TR 1.4.2
+# SubSync TR 1.9.3
 
 Stremio için Türkçe altyazı eklentisi. Bir film ya da dizi bölümü için Türkçe kaynak bulduğunda **Ana** ve **Alternatif** seçeneklerini sunar. Farklı bir disk zamanlaması doğrulanırsa **BluRay** seçeneği de görünür. Real-Debrid hesabı, yerel yapay zekâ modeli veya video dosyası gerektirmez.
 
@@ -15,7 +15,9 @@ Sunucu yalnızca bu bilgisayarda dinler. Portu değiştirmek için `PORT` ortam 
 
 Ana dosyanın puanını sürüm eşleşmesi, FPS, zamanlama uyumu, tutarlılık, kapsam ve metin kalitesi belirler. Eklenti uygun bir referans bulursa sabit gecikmeyi, hız farkını veya film boyunca birkaç kez değişen kaymaları düzeltebilir. Ses analizi yapmaz.
 
-1.4.2 sürümü, aynı altyazının sabit bir farkla kaydırılmış kopyalarını ayırt eder. Film boyunca geçerli tek bir düzeltme bulunamadığında, benzer zamanlamaları bölümler hâlinde karşılaştırır. Düzeltmeyi hesaplarken ayırdığı repliklerle sonucu sınar. Başlangıç, orta ve son bölümlerdeki eşleşmeleri kontrol eder. Referans altyazı ile uyum, oynatılan videoyla tam senkron garantisi vermez.
+1.9.3 ile çevirmen notları süre kontrolünün dışında tutulur. Farklı WEB sürümleri zaman çizelgelerine göre karşılaştırılır. Disk sürümlerinde bölgesel düzeltmelerin son sahneleri kötüleştirip kötüleştirmediği kontrol edilir.
+
+Eklenti aynı altyazının sabit bir farkla kaydırılmış kopyalarını ayırt eder. Film boyunca geçerli tek bir düzeltme bulunamadığında, benzer zamanlamaları bölümler hâlinde karşılaştırır. Düzeltmeyi hesaplarken ayırdığı repliklerle sonucu sınar. Başlangıç, orta ve son bölümlerdeki eşleşmeleri kontrol eder. Referans altyazı ile uyum, oynatılan videoyla tam senkron garantisi vermez.
 
 BluRay eşleştirmesinde mevcutsa disk türü, kurgu, çözünürlük, dosya boyutu ve kare hızı kullanılır. Güvenilir bir alternatif bulunamazsa üçüncü seçenek gösterilmez.
 
@@ -23,12 +25,18 @@ Alternatif için önce farklı zamanlaması olan bir çeviri aranır. Tek kaynak
 
 ## Veri akışı
 
-Eklenti OpenSubtitles v3 ve TR Altyazı servislerine içerik kimliği, varsa sezon ve bölüm bilgisiyle istek gönderir. Dosya adı yerel eşleştirmede kullanılır. Stremio geçerli bir video özeti (videoHash) sağlarsa eklenti OpenSubtitles v3’e bu özet ve varsa dosya boyutuyla ek bir istek gönderir. Video ve ses aktarılmaz. Altyazılar geçici olarak bellekte tutulur. Kaynak servislerin erişilebilirliği değişebilir. Bu depo altyazı dosyası veya ortak bir sunucu adresi içermez.
+Arama için kullanıcı API anahtarı gerekmez. Eklenti OpenSubtitles v3, TR Altyazı, TheSubtitleDB ve OpenSubtitles PRO servislerine içerik kimliği, varsa sezon ve bölüm bilgisiyle istek gönderir. Cinemeta film süresi ve dizi kimliği sağlayabilir. İngilizce referans eksik olduğunda Gestdown dizi sorgusu yapılabilir. Dosya adı yerel eşleştirmede kullanılır. Stremio geçerli bir video özeti (videoHash) sağlarsa eklenti OpenSubtitles v3’e bu özet ve varsa dosya boyutuyla ek bir istek gönderir. Video ve ses aktarılmaz. Altyazılar geçici olarak bellekte tutulur. Kaynak servislerin erişilebilirliği değişebilir. Bu depo altyazı dosyası veya ortak bir sunucu adresi içermez.
+
+## Yerel hafıza
+
+Sonuçlar sunucu işleminin belleğinde tutulur. Sunucu kapanınca bu önbellek temizlenir. İsteğe bağlı SUBSYNC_CONFIG ortam değişkeni yerel tercihleri içeren bir JSON dosyasının yolunu alır. Bu dosyayı depo dışında tutun. Varsayılan kurulum için yapılandırma dosyası veya veritabanı gerekmez.
 
 ## Test
 
 ```sh
 node --test
+node stress.mjs
+node extended-stress.mjs
 ```
 
 Testler örnek ağ yanıtları kullanır. Hata bildirirken kişisel erişim bağlantılarını ve anahtarları paylaşmayın.

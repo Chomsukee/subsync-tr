@@ -1,6 +1,6 @@
 {
   "name": "subsync-tr",
-  "version": "1.4.2",
+  "version": "1.9.3",
   "private": true,
   "type": "module",
   "engines": {

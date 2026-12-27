@@ -43,7 +43,11 @@ test('only hash lookup finds Turkish disc and pinned request survives a cold sta
  const net=provider([tr],extra)
  const s=await list(net,'Movie.BluRay&videoHash='+hash+'&videoSize=5550000000')
  assert.ok(net.log.some(x=>x.includes('videoHash='+hash+'&videoSize=5550000000')))
- assert.equal((await read(provider([tr],extra),s))[200].a,rows[200].a+1700)
+ const fresh=provider([tr],extra)
+ const response=await handle(new Request(s[0].url),fresh)
+ assert.equal(response.status,200)
+ assert.equal(parse(await response.text())[200].a,rows[200].a+1700)
+ assert.ok(fresh.log.some(path=>path.includes('videoHash='+hash)))
 })
 test('invalid identifiers are not sent to provider',async()=>{
  const net=provider([tr]);await list(net,'Movie&videoHash=invalid')

@@ -17,7 +17,7 @@ const speaker=/^[-–—]/u
 const trailing=/^(ve|veya|ama|çünkü|ancak|fakat|bir|bu|şu|ya|hem|her|hiçbir|ile|çok|daha|en|ne)$/iu
 const leading=/^(de|da|ki|mi|mı|mu|mü|için|gibi|kadar|üzere|diye|olarak|ile)[.?!,]*$/iu
 export function wrap(body){
- const clean=body.trim().replace(/[ \t]+/g,' ')
+ const clean=body.replace(/[\u200b\ufeff]/gu,'').replace(/\u00a0/g,' ').trim().replace(/[ \t]+/g,' ')
  const lines=clean.split(/\s*\n\s*/u)
  if(lines.length>1&&(lines.some(s=>speaker.test(s))||lines.some(s=>/^[♪♫\[(]/u.test(s))))return lines.join('\n')
  const text=lines.join(' ')
@@ -41,14 +41,14 @@ export function wrap(body){
  return out
 }
 export function readable(rows,{scale=1,shift=0}={}){
- const repair=s=>s.replace(/Ã¼/g,'ü').replace(/Ã¶/g,'ö').replace(/Ä±/g,'ı').replace(/Ä°/g,'İ').replace(/ÅŸ/g,'ş').replace(/ÄŸ/g,'ğ').replace(/Ã§/g,'ç')
- rows=rows.map(r=>({...r,body:repair(r.body).split('\n').filter(l=>!/^\s*(?:https?:\/\/|www\.)?(?:www\.)?(?:opensubtitles\.(?:org|com)|turkcealtyazi\.org)(?:\/\S*)?\s*$/i.test(l)).join('\n').trim()})).filter(r=>r.body)
+ const repair=s=>s.replace(/Äž/g,'Ğ').replace(/Ã‡/g,'Ç').replace(/Ã–/g,'Ö').replace(/Ãœ/g,'Ü').replace(/â€™/g,'’').replace(/â€¦/g,'…').replace(/Ã¼/g,'ü').replace(/Ã¶/g,'ö').replace(/Ä±/g,'ı').replace(/Ä°/g,'İ').replace(/ÅŸ/g,'ş').replace(/ÄŸ/g,'ğ').replace(/Ã§/g,'ç')
+ rows=rows.map(r=>({...r,body:repair(r.body).split('\n').filter(l=>!/^\s*(?:https?:\/\/)?(?:www\.)?(?:opensubtitles\.(?:org|com)|turkcealtyazi\.org)\/\S+\s*$/i.test(l)&&!/^\s*(?:https?:\/\/|www\.)?(?:www\.)?(?:opensubtitles\.(?:org|com)|turkcealtyazi\.org)(?:\/\S*)?\s*$/i.test(l)).join('\n').trim()})).filter(r=>r.body)
  const ms=t=>Math.round(t*scale+shift)
  return rows.map(({a,b,body},i)=>{
   const start=Math.max(0,ms(a)),end=ms(b)
   const next=i+1<rows.length?ms(rows[i+1].a):end
   const text=wrap(body)
-  const goal=Math.max(1450,Math.ceil(text.length*1000/16))
+  const goal=Math.max(1450,Math.ceil(text.length*1000/(text.length>84?15:16)))
   const until=Math.min(next-85,start+goal,start+6500,end+1250)
   return {a:start,b:end<=start?end:next>start+200&&end>next?next-40:Math.max(end,until),body:text}
  })
